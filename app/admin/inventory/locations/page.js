@@ -129,7 +129,7 @@ function RackTile({ rack, selected, matched, onSelect, onEdit, canManage }) {
       <button
         type="button"
         onClick={() => onSelect(rack)}
-        className="w-full px-1.5 py-1.5 min-w-[3.25rem] max-w-[4.75rem]"
+        className="w-full px-1.5 py-1.5 min-w-0"
         title={`${rack.code}${rack.name ? ` · ${rack.name}` : ''}${
           hasStock ? ` · ${rack.itemCount} products` : ' · Empty'
         }`}
@@ -238,7 +238,7 @@ function FloorBlock({
 
       {isExpanded && (
         <div className="px-2 pb-2 pt-1 border-t border-gray-100">
-          <div className="flex flex-wrap gap-1">
+          <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
             {racks.map((rack) => (
               <RackTile
                 key={rack._id}
@@ -255,7 +255,7 @@ function FloorBlock({
                 type="button"
                 disabled={busyId === `rack-${id}`}
                 onClick={() => onAddRack(floor)}
-                className="min-w-[2.75rem] min-h-[2.75rem] rounded-md border border-dashed border-gray-300 text-gray-400 hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50/50 flex items-center justify-center disabled:opacity-50"
+                className="w-full min-h-[2.75rem] rounded-md border border-dashed border-gray-300 text-gray-400 hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50/50 flex items-center justify-center disabled:opacity-50"
                 title="Add rack"
               >
                 {busyId === `rack-${id}` ? (

@@ -181,8 +181,8 @@ function StockLocationsCell({ item }) {
   const visible = expanded ? locations : locations.slice(0, LOCATION_PREVIEW_COUNT);
 
   return (
-    <div className="w-full max-w-[300px]">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+    <div className="w-full">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
         {visible.map((loc) => (
           <LocationCard
             key={loc.locationId || loc.locationPath}
@@ -847,12 +847,12 @@ export default function AdminInventoryPage() {
           <table className="w-full text-sm table-fixed">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <th className="px-4 py-3 w-[28%]">Name</th>
-                <th className="px-4 py-3 w-[10%]">SKU</th>
+                <th className="px-4 py-3 w-[34%]">Name</th>
+                <th className="px-4 py-3 w-[11%]">SKU</th>
                 <th className="px-4 py-3 w-[12%]">Total</th>
-                <th className="px-4 py-3 w-[10%]">Status</th>
+                <th className="px-4 py-3 w-[9%]">Status</th>
                 <th className="px-4 py-3 w-[26%]">Location & qty</th>
-                <th className="px-4 py-3 w-[14%] text-right">Actions</th>
+                <th className="px-4 py-3 w-[8%] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -901,7 +901,9 @@ export default function AdminInventoryPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-medium text-gray-900 truncate">{item.title}</div>
+                          <div className="font-medium text-gray-900 leading-snug break-words">
+                            {item.title}
+                          </div>
                           <div className="text-xs text-gray-500 mt-0.5">
                             {item.brand}
                             {item.categoryName ? ` · ${item.categoryName}` : ''}

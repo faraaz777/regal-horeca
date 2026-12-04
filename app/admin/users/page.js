@@ -228,6 +228,11 @@ export default function AdminUsersPage() {
               <option value="super_admin">{roleLabel('super_admin')}</option>
             </select>
           </div>
+          {form.role === 'sales_floor' ? (
+            <p className="text-xs text-gray-500">
+              Showroom price lookup only. They open /floor on the phone and are signed out 8 hours after login.
+            </p>
+          ) : null}
           <p className="text-xs text-gray-500">A temporary password is generated. They must change it at first sign-in.</p>
           <button
             type="submit"

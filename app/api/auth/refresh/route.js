@@ -4,12 +4,14 @@ import User from '@/lib/server/models/User';
 import { signAccessToken, ACCESS_MAX_AGE_SECONDS } from '@/lib/server/auth/jwt';
 import {
   rotateRefreshToken,
+  revokeAllRefreshTokens,
   revokeRefreshTokenByHash,
   hashToken,
   getCookieOptions,
   ACCESS_COOKIE,
   REFRESH_COOKIE,
 } from '@/lib/server/auth/refreshToken';
+import { isSalesFloorRole } from '@/lib/shared/roles';
 
 export async function POST(request) {
   try {
@@ -33,6 +35,18 @@ export async function POST(request) {
     const user = await User.findById(rotated.userId).lean();
     if (!user || !user.isActive) {
       return NextResponse.json({ error: 'User inactive' }, { status: 401 });
+    }
+
+    /**
+     * Sales Floor sessions end 8 hours after sign-in.
+     * Refuse the refresh even if an older cookie is still presented.
+     */
+    if (isSalesFloorRole(user.role)) {
+      await revokeAllRefreshTokens(user._id);
+      const denied = NextResponse.json({ error: 'Session expired' }, { status: 401 });
+      denied.cookies.set(ACCESS_COOKIE, '', { ...getCookieOptions(0, '/'), maxAge: 0 });
+      denied.cookies.set(REFRESH_COOKIE, '', { ...getCookieOptions(0, '/api/auth'), maxAge: 0 });
+      return denied;
     }
 
     const accessToken = await signAccessToken({

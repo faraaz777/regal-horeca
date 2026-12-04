@@ -16,6 +16,7 @@ const ROLE_BADGE_STYLES = {
   product_manager: 'bg-blue-100 text-blue-800',
   data_entry: 'bg-blue-100 text-blue-800',
   sales: 'bg-orange-100 text-orange-800',
+  sales_floor: 'bg-stone-200 text-stone-800',
   viewer: 'bg-gray-100 text-gray-700',
 };
 
@@ -26,6 +27,7 @@ const ROLE_LABELS = {
   product_manager: 'Product Manager',
   data_entry: 'Data Entry',
   sales: 'Sales',
+  sales_floor: 'Sales Floor',
   viewer: 'Viewer',
 };
 

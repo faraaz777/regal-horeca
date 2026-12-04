@@ -23,7 +23,8 @@ export default function ChangePasswordPage() {
         body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
       });
       toast.success('Password updated');
-      window.location.assign('/admin/dashboard');
+      const me = await adminJson('/api/auth/me');
+      window.location.assign(me.user?.role === 'sales_floor' ? '/floor' : '/admin/dashboard');
     } catch (err) {
       toast.error(err.message || 'Could not change password');
     } finally {

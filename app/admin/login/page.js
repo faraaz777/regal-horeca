@@ -25,6 +25,8 @@ function LoginForm() {
       toast.success('Signed in');
       if (res.user?.mustChangePassword) {
         router.push('/admin/change-password');
+      } else if (res.user?.role === 'sales_floor') {
+        router.push('/floor');
       } else {
         router.push(next);
       }

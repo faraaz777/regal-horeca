@@ -11,11 +11,14 @@ import {
   REFRESH_COOKIE,
 } from '@/lib/server/auth/refreshToken';
 import { writeAuditLog } from '@/lib/server/audit/writeAuditLog';
+import { isSalesFloorRole } from '@/lib/shared/roles';
 
 /**
  * POST /api/auth/login
  *
- * Issues access + refresh cookies. Inactive users cannot sign in.
+ * Issues an access cookie. Other roles also get a 30-day refresh cookie.
+ * Sales Floor does not: that session ends 8 hours after sign-in.
+ * Inactive users cannot sign in.
  */
 export async function POST(request) {
   try {
@@ -44,12 +47,21 @@ export async function POST(request) {
       name: user.name,
     });
 
-    const refreshToken = generateRefreshToken();
-    await storeRefreshToken({
-      userId: user._id,
-      token: refreshToken,
-      userAgent: request.headers.get('user-agent') || '',
-    });
+    /**
+     * Sales Floor signs out 8 hours after login.
+     * The access cookie already expires then. A refresh cookie would
+     * silently extend that to 30 days, so this role does not get one.
+     */
+    const salesFloor = isSalesFloorRole(user.role);
+    let refreshToken = '';
+    if (!salesFloor) {
+      refreshToken = generateRefreshToken();
+      await storeRefreshToken({
+        userId: user._id,
+        token: refreshToken,
+        userAgent: request.headers.get('user-agent') || '',
+      });
+    }
 
     await writeAuditLog({
       userId: user._id,
@@ -72,7 +84,11 @@ export async function POST(request) {
     });
 
     res.cookies.set(ACCESS_COOKIE, accessToken, getCookieOptions(ACCESS_MAX_AGE_SECONDS, '/'));
-    res.cookies.set(REFRESH_COOKIE, refreshToken, getCookieOptions(60 * 60 * 24 * 30, '/api/auth'));
+    if (salesFloor) {
+      res.cookies.set(REFRESH_COOKIE, '', { ...getCookieOptions(0, '/api/auth'), maxAge: 0 });
+    } else {
+      res.cookies.set(REFRESH_COOKIE, refreshToken, getCookieOptions(60 * 60 * 24 * 30, '/api/auth'));
+    }
 
     return res;
   } catch (error) {

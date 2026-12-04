@@ -1,0 +1,25 @@
+name: Mongo backup
+
+on:
+  schedule:
+    # 20:30 UTC = 02:00 IST. GitHub may start the run a few minutes late.
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Copy database and prune old backups
+        run: node scripts/backupToMongo.mjs
+        env:
+          BACKUP_TRIGGER: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_MONGODB_URI: ${{ secrets.BACKUP_MONGODB_URI }}

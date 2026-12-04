@@ -34,6 +34,7 @@ import {
   FileSpreadsheet,
   ClipboardCheck,
   Link2,
+  DatabaseBackup,
 } from 'lucide-react';
 import {
   collectNavHrefs,
@@ -69,6 +70,7 @@ const NAV_ICONS = {
   '/admin/inventory/requests': ClipboardList,
   '/admin/users': Users,
   '/admin/audit': ScrollText,
+  '/admin/backups': DatabaseBackup,
   '/admin/company-profile': Building2,
   '/admin/sales/collections': Layers,
   '/admin/sales/requests': Inbox,

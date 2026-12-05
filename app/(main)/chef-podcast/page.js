@@ -10,11 +10,17 @@ import { Bodoni_Moda, Fraunces, Outfit } from 'next/font/google';
 import { SITE_CONFIG } from '@/lib/constants/seo';
 import ChefPodcastForm from './ChefPodcastForm';
 
+/**
+ * Fallback size adjustment is off. Next looks up those metrics from Google
+ * at build time, and a missing response (Bodoni Moda on the last Vercel
+ * build) crashes compilation. The faces still load.
+ */
 const bodoni = Bodoni_Moda({
   subsets: ['latin'],
   variable: '--font-bodoni',
   display: 'swap',
   weight: ['700', '800', '900'],
+  adjustFontFallback: false,
 });
 
 const fraunces = Fraunces({
@@ -23,12 +29,14 @@ const fraunces = Fraunces({
   display: 'swap',
   style: ['normal', 'italic'],
   weight: ['700', '800', '900'],
+  adjustFontFallback: false,
 });
 
 const outfit = Outfit({
   subsets: ['latin'],
   variable: '--font-outfit',
   display: 'swap',
+  adjustFontFallback: false,
 });
 
 export const metadata = {

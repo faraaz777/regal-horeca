@@ -8,8 +8,9 @@ import toast from 'react-hot-toast';
 import { Search, ArrowLeft, Package, Loader2, X } from 'lucide-react';
 import { adminJson } from '@/lib/client/adminFetch';
 import { useDebounce } from '@/hooks/useDebounce';
-import { canWriteInventory } from '@/lib/shared/permissions';
+import { canWriteInventory, hasPermission } from '@/lib/shared/permissions';
 import AllocateStockPanel from '@/components/admin/inventory/AllocateStockPanel';
+import ReceivingWaitingPanel from '@/components/admin/inventory/ReceivingWaitingPanel';
 
 const fetcher = (url) => adminJson(url);
 
@@ -200,6 +201,7 @@ export default function AddToInventoryPage() {
   const { data: meData } = useSWR('/api/auth/me', fetcher);
   const role = meData?.user?.role;
   const canRecordStock = canWriteInventory(role);
+  const canPutAway = hasPermission(role, 'inventory:receiving:write');
 
   const [searchQ, setSearchQ] = useState('');
   const debouncedQ = useDebounce(searchQ.trim(), 300);
@@ -760,6 +762,9 @@ export default function AddToInventoryPage() {
           </p>
         </div>
       </div>
+
+      {/* Purchase goods are stocked here, not at receipt. Hidden while a product is being opened. */}
+      {!isWorking && canPutAway && <ReceivingWaitingPanel />}
 
       {!isWorking && (
         <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">

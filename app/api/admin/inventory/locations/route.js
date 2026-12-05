@@ -5,8 +5,6 @@ import {
   listAllLocations,
   createLocation,
 } from '@/lib/server/inventory/locationCrudService';
-import { listActiveVendors } from '@/lib/server/inventory/addToInventoryService';
-
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
@@ -15,16 +13,7 @@ export async function GET(request) {
 
   try {
     await connectToDatabase();
-    const { searchParams } = new URL(request.url);
-    const includeVendors = searchParams.get('vendors') === 'true';
-
-    const payload = { locations: await listAllLocations() };
-
-    if (includeVendors) {
-      payload.vendors = await listActiveVendors();
-    }
-
-    return NextResponse.json(payload);
+    return NextResponse.json({ locations: await listAllLocations() });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

@@ -266,3 +266,38 @@ body {
   background-color: #f3f4f6;
   font-weight: 600;
 }
+
+/*
+ * The party form opens in both the wide dialog and the order screen's narrow
+ * side panel. Splitting by container width keeps the narrow panel stacked
+ * while putting identity, address, and tax on the left and the bookmark
+ * sheets on the right on wide screens.
+ */
+.party-form-body {
+  container-type: inline-size;
+}
+
+.party-form-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto;
+}
+
+@container (min-width: 48rem) {
+  .party-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    overflow: hidden;
+  }
+
+  .party-form-pane {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .party-form-sheets {
+    border-left: 1px solid #e5e7eb;
+  }
+}

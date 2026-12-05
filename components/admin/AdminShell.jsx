@@ -11,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LayoutDashboard,
+  LayoutGrid,
   Package,
   Boxes,
   FolderTree,
@@ -34,7 +35,16 @@ import {
   FileSpreadsheet,
   ClipboardCheck,
   Link2,
+<<<<<<< HEAD
   DatabaseBackup,
+=======
+  Handshake,
+  ShoppingCart,
+  Calendar,
+  Bell,
+  ListChecks,
+  RotateCcw,
+>>>>>>> f29932ab1a83b759ff364b25033db4a47512f690
 } from 'lucide-react';
 import {
   collectNavHrefs,
@@ -42,6 +52,8 @@ import {
   findActiveNavSectionId,
 } from '@/lib/admin/navConfig';
 import { adminJson, adminFetch } from '@/lib/client/adminFetch';
+import { TASKS_SUMMARY_KEY } from '@/lib/client/notificationKeys';
+import { hasAnyPermission } from '@/lib/shared/permissions';
 import AdminNavList from '@/components/admin/AdminNavList';
 import { useCollapsedNavSections } from '@/components/admin/hooks/useCollapsedNavSections';
 
@@ -53,6 +65,7 @@ const enquiriesFetcher = async (url) => {
 /** Icon map only — labels, hrefs, and permissions stay in navConfig. */
 const NAV_ICONS = {
   '/admin/dashboard': LayoutDashboard,
+  '/admin/purchasing': LayoutGrid,
   '/admin/inventory': Package,
   '/admin/inventory/add': Plus,
   '/admin/inventory/movements': ArrowLeftRight,
@@ -75,6 +88,12 @@ const NAV_ICONS = {
   '/admin/sales/collections': Layers,
   '/admin/sales/requests': Inbox,
   '/admin/sales/my-sales': Banknote,
+  '/admin/purchasing/requests': ListChecks,
+  '/admin/purchasing/reorder': RotateCcw,
+  '/admin/purchasing/orders': ShoppingCart,
+  '/admin/purchasing/deliveries': Calendar,
+  '/admin/parties': Handshake,
+  '/admin/notifications': Bell,
 };
 
 function userInitials(name = '') {
@@ -134,6 +153,20 @@ export default function AdminShell({ children }) {
   );
 
   const newEnquiriesCount = enquiriesData?.statusCounts?.new || 0;
+  const wantsNotifications =
+    user &&
+    !user.mustChangePassword &&
+    hasAnyPermission(user.role, ['purchasing:orders:approve']);
+  /**
+   * The badge is the live count of tasks, not unread stored notices. It
+   * refreshes on focus and every minute because it is a to-do count that
+   * drops the moment an order is approved.
+   */
+  const { data: taskData } = useSWR(wantsNotifications ? TASKS_SUMMARY_KEY : null, enquiriesFetcher, {
+    revalidateOnFocus: true,
+    refreshInterval: 60000,
+  });
+  const unreadNotifications = taskData?.data?.counts?.total || 0;
 
   const handleLogout = useCallback(async () => {
     if (!confirmAdminNavLeave()) return;
@@ -304,6 +337,7 @@ export default function AdminShell({ children }) {
             pathname={pathname}
             navHrefs={navHrefs}
             newEnquiriesCount={newEnquiriesCount}
+            unreadNotifications={unreadNotifications}
             closeOnMobile={closeOnMobile}
             navLinkClass={navLinkClass}
             iconClass={iconClass}

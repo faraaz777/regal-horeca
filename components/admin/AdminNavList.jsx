@@ -14,6 +14,7 @@ export default function AdminNavList({
   pathname,
   navHrefs,
   newEnquiriesCount,
+  unreadNotifications = 0,
   closeOnMobile,
   navLinkClass,
   iconClass,
@@ -67,6 +68,13 @@ export default function AdminNavList({
                 const isActive = isNavItemActive(pathname, item.href, navHrefs);
                 const Icon = icons[item.href] || Package;
                 const showEnquiryBadge = item.href === '/admin/enquiries' && newEnquiriesCount > 0;
+                const showNotificationBadge = item.href === '/admin/notifications' && unreadNotifications > 0;
+                const badgeCount = showEnquiryBadge
+                  ? newEnquiriesCount
+                  : showNotificationBadge
+                    ? unreadNotifications
+                    : 0;
+                const badgeLabel = badgeCount > 99 ? '99+' : String(badgeCount);
 
                 return (
                   <div key={item.href}>
@@ -84,7 +92,7 @@ export default function AdminNavList({
                       {expanded && (
                         <span className="flex-1 truncate text-[13px]">{item.label}</span>
                       )}
-                      {showEnquiryBadge && (
+                      {badgeCount > 0 && (
                         <span
                           className={`text-[10px] font-bold rounded-full tabular-nums bg-accent text-white ${
                             expanded
@@ -92,7 +100,7 @@ export default function AdminNavList({
                               : 'absolute top-1 right-1 px-1 min-w-[1rem] text-center leading-4'
                           }`}
                         >
-                          {newEnquiriesCount}
+                          {badgeLabel}
                         </span>
                       )}
                     </Link>

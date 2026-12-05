@@ -8,6 +8,11 @@ export const dynamic = 'force-dynamic';
  * Fonts load only on this route, with swap so text shows immediately in a
  * system face if the files are slow or fail. Weights are the ones the skin
  * actually uses — nothing extra.
+ *
+ * Fallback size adjustment is off. Next measures those metrics by downloading
+ * Google font CSS at build time, and a missing response crashes the production
+ * build (`Cannot read properties of null`). The faces still load; only the
+ * size-adjust on the system fallback is skipped.
  */
 const dlSans = Manrope({
   subsets: ['latin'],
@@ -16,7 +21,7 @@ const dlSans = Manrope({
   variable: '--font-dl-sans',
   preload: true,
   fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-  adjustFontFallback: true,
+  adjustFontFallback: false,
 });
 
 const dlMono = DM_Mono({
@@ -26,7 +31,7 @@ const dlMono = DM_Mono({
   variable: '--font-dl-mono',
   preload: true,
   fallback: ['ui-monospace', 'Cascadia Mono', 'Segoe UI Mono', 'Menlo', 'Consolas', 'monospace'],
-  adjustFontFallback: true,
+  adjustFontFallback: false,
 });
 
 export default function DeliveriesPage() {

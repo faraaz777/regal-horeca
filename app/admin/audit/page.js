@@ -6,28 +6,10 @@ import toast from 'react-hot-toast';
 import { ChevronDown, ChevronRight, Download, Loader2, Search } from 'lucide-react';
 import { adminFetch, adminJson } from '@/lib/client/adminFetch';
 import { canReadAuditLog } from '@/lib/shared/permissions';
+import { ROLE_BADGE_STYLES, ROLE_LABELS } from '@/lib/shared/roles';
 
 const fetcher = (url) => adminJson(url);
 
-const ROLE_BADGE_STYLES = {
-  super_admin: 'bg-purple-100 text-purple-800',
-  inventory_manager: 'bg-emerald-100 text-emerald-800',
-  inventory_supervisor: 'bg-emerald-100 text-emerald-800',
-  product_manager: 'bg-blue-100 text-blue-800',
-  data_entry: 'bg-blue-100 text-blue-800',
-  sales: 'bg-orange-100 text-orange-800',
-  viewer: 'bg-gray-100 text-gray-700',
-};
-
-const ROLE_LABELS = {
-  super_admin: 'Super Admin',
-  inventory_manager: 'Inventory Manager',
-  inventory_supervisor: 'Inventory Supervisor',
-  product_manager: 'Product Manager',
-  data_entry: 'Data Entry',
-  sales: 'Sales',
-  viewer: 'Viewer',
-};
 
 function formatTs(value) {
   if (!value) return '—';

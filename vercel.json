@@ -1,8 +1,12 @@
 {
   "crons": [
-    {
-      "path": "/api/admin/inventory/jobs/dead-stock-automation",
-      "schedule": "0 10 * * *"
-    }
+      {
+        "path": "/api/admin/inventory/jobs/dead-stock-automation",
+        "schedule": "0 10 * * *"
+      },
+      {
+        "path": "/api/admin/purchasing/jobs/delivery-reminders",
+        "schedule": "30 2 * * *"
+      }
   ]
 }

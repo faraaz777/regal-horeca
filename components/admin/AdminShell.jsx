@@ -42,6 +42,7 @@ import {
   Bell,
   ListChecks,
   RotateCcw,
+  ScanLine,
 } from 'lucide-react';
 import {
   collectNavHrefs,
@@ -64,6 +65,7 @@ const NAV_ICONS = {
   '/admin/dashboard': LayoutDashboard,
   '/admin/purchasing': LayoutGrid,
   '/admin/inventory': Package,
+  '/admin/scan': ScanLine,
   '/admin/inventory/add': Plus,
   '/admin/inventory/movements': ArrowLeftRight,
   '/admin/inventory/locations': MapPin,

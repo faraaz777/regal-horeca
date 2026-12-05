@@ -35,16 +35,13 @@ import {
   FileSpreadsheet,
   ClipboardCheck,
   Link2,
-<<<<<<< HEAD
   DatabaseBackup,
-=======
   Handshake,
   ShoppingCart,
   Calendar,
   Bell,
   ListChecks,
   RotateCcw,
->>>>>>> f29932ab1a83b759ff364b25033db4a47512f690
 } from 'lucide-react';
 import {
   collectNavHrefs,

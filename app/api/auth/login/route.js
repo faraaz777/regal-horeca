@@ -16,6 +16,8 @@ import { writeAuditLog } from '@/lib/server/audit/writeAuditLog';
  * POST /api/auth/login
  *
  * Issues access + refresh cookies. Inactive users cannot sign in.
+ * When body.client === "mobile", also returns accessToken / refreshToken in JSON
+ * for native APK clients that cannot use HttpOnly cookies.
  */
 export async function POST(request) {
   try {
@@ -24,6 +26,7 @@ export async function POST(request) {
     const body = await request.json();
     const email = String(body?.email || '').trim().toLowerCase();
     const password = body?.password;
+    const isMobile = String(body?.client || '').toLowerCase() === 'mobile';
 
     if (!email || !password) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
@@ -58,9 +61,10 @@ export async function POST(request) {
       entityType: 'User',
       entityId: user._id,
       request,
+      metadata: isMobile ? { client: 'mobile' } : null,
     });
 
-    const res = NextResponse.json({
+    const payload = {
       success: true,
       user: {
         id: String(user._id),
@@ -69,7 +73,15 @@ export async function POST(request) {
         role: user.role,
         mustChangePassword: Boolean(user.mustChangePassword),
       },
-    });
+    };
+
+    if (isMobile) {
+      payload.accessToken = accessToken;
+      payload.refreshToken = refreshToken;
+      payload.expiresIn = ACCESS_MAX_AGE_SECONDS;
+    }
+
+    const res = NextResponse.json(payload);
 
     res.cookies.set(ACCESS_COOKIE, accessToken, getCookieOptions(ACCESS_MAX_AGE_SECONDS, '/'));
     res.cookies.set(REFRESH_COOKIE, refreshToken, getCookieOptions(60 * 60 * 24 * 30, '/api/auth'));

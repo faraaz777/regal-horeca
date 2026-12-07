@@ -107,8 +107,10 @@ const nextConfig = {
             value: 'origin-when-cross-origin'
           },
           {
+            // camera=(self) required for /admin/scan barcode/QR prototype.
+            // camera=() blocks getUserMedia on Android Chrome and other browsers.
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()'
+            value: 'camera=(self), microphone=(), geolocation=(), interest-cohort=()'
           },
           {
             key: 'Content-Security-Policy',
@@ -120,7 +122,9 @@ const nextConfig = {
               "img-src 'self' data: blob: https:",
               "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com",
               "connect-src 'self' https://va.vercel-insights.com https://vitals.vercel-insights.com",
-              "media-src 'self'",
+              // blob: needed for camera preview / html5-qrcode video streams
+              "media-src 'self' blob:",
+              "worker-src 'self' blob:",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'"

@@ -17,11 +17,14 @@ export async function GET(request) {
   });
   if (auth.error) return auth.error;
 
-  const code = new URL(request.url).searchParams.get('code') || '';
+  const { searchParams } = new URL(request.url);
+  const code = searchParams.get('code') || '';
+  const stockParam = String(searchParams.get('includeStock') || '1').toLowerCase();
+  const includeStock = stockParam !== '0' && stockParam !== 'false' && stockParam !== 'no';
 
   try {
     await connectToDatabase();
-    const result = await lookupScanCode(code, { includeStock: true });
+    const result = await lookupScanCode(code, { includeStock });
     if (!result.found) {
       return NextResponse.json(
         {

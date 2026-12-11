@@ -228,14 +228,11 @@ export default function ProductMappingPage() {
 
   function requestUnlink(row) {
     /**
-     * If removing this peer would drop more than the single edge,
-     * ask whether to detach from the whole connected group.
+     * Always ask first. A single link used to disappear immediately.
+     * A plate tied to several others still asks whether to drop one
+     * edge or leave the whole group.
      */
-    if ((row.groupDetachCount || 1) > 1) {
-      setUnlinkTarget(row);
-      return;
-    }
-    confirmUnlink(row.id, PRODUCT_LINK_UNLINK_PAIR);
+    setUnlinkTarget(row);
   }
 
   async function confirmUnlink(linkId, scope) {
@@ -579,13 +576,24 @@ export default function ProductMappingPage() {
       />
 
       {unlinkTarget ? (
-        <div className={styles.dialogOverlay} role="dialog" aria-modal="true" aria-label="Unlink options">
+        <div
+          className={styles.dialogOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-label={(unlinkTarget.groupDetachCount || 1) > 1 ? 'Unlink options' : 'Confirm unlink'}
+        >
           <div className={styles.dialog}>
             <h3 className={styles.dialogTitle}>Unlink product</h3>
-            <p className={styles.dialogBody}>
-              <strong>{unlinkTarget.product.title}</strong> is connected to{' '}
-              {unlinkTarget.groupDetachCount} SKUs in this group.
-            </p>
+            {(unlinkTarget.groupDetachCount || 1) > 1 ? (
+              <p className={styles.dialogBody}>
+                <strong>{unlinkTarget.product.title}</strong> is connected to{' '}
+                {unlinkTarget.groupDetachCount} SKUs in this group.
+              </p>
+            ) : (
+              <p className={styles.dialogBody}>
+                Do you really want to unlink <strong>{unlinkTarget.product.title}</strong>?
+              </p>
+            )}
             <div className={styles.dialogActions}>
               <button
                 type="button"
@@ -595,22 +603,35 @@ export default function ProductMappingPage() {
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                className={styles.ghostBtn}
-                disabled={unlinking}
-                onClick={() => confirmUnlink(unlinkTarget.id, PRODUCT_LINK_UNLINK_PAIR)}
-              >
-                Only this pair
-              </button>
-              <button
-                type="button"
-                className={styles.primaryBtn}
-                disabled={unlinking}
-                onClick={() => confirmUnlink(unlinkTarget.id, PRODUCT_LINK_UNLINK_GROUP)}
-              >
-                {unlinking ? 'Removing…' : 'Remove from whole group'}
-              </button>
+              {(unlinkTarget.groupDetachCount || 1) > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.ghostBtn}
+                    disabled={unlinking}
+                    onClick={() => confirmUnlink(unlinkTarget.id, PRODUCT_LINK_UNLINK_PAIR)}
+                  >
+                    Only this pair
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primaryBtn}
+                    disabled={unlinking}
+                    onClick={() => confirmUnlink(unlinkTarget.id, PRODUCT_LINK_UNLINK_GROUP)}
+                  >
+                    {unlinking ? 'Removing…' : 'Remove from whole group'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  disabled={unlinking}
+                  onClick={() => confirmUnlink(unlinkTarget.id, PRODUCT_LINK_UNLINK_PAIR)}
+                >
+                  {unlinking ? 'Unlinking…' : 'Unlink'}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -12,7 +12,7 @@ import { showToast } from '@/lib/utils/toast';
 import {
   PRODUCT_LINK_MODE_MESH,
   PRODUCT_LINK_MODE_STAR,
-  meshEdgeCount,
+  meshJoinEdgeCount,
   starEdgeCount,
 } from '@/lib/shared/productLink';
 import styles from './workbench.module.css';
@@ -241,12 +241,14 @@ export default function LinkWorkbench({
     setPicked((prev) => prev.filter((row) => row.id !== id));
   }
 
+  const existingGroupSize = existingLinks.length + 1;
+
   const plannedEdges = useMemo(() => {
     if (!picked.length) return 0;
     return linkMode === PRODUCT_LINK_MODE_MESH
-      ? meshEdgeCount(picked.length + 1)
+      ? meshJoinEdgeCount(existingGroupSize, picked.length)
       : starEdgeCount(picked.length);
-  }, [picked.length, linkMode]);
+  }, [picked.length, linkMode, existingGroupSize]);
 
   const afterSave = useMemo(() => {
     const ids = new Set(existingLinks.map((row) => row.product.id));
@@ -543,8 +545,10 @@ export default function LinkWorkbench({
               <p className={styles.modeHint}>
                 {linkMode === PRODUCT_LINK_MODE_MESH
                   ? picked.length
-                    ? `${picked.length + 1} SKUs → up to ${plannedEdges} links. Opening any one lists the others.`
-                    : 'Mesh links every selected SKU to every other (including master).'
+                    ? existingLinks.length
+                      ? `${existingGroupSize + picked.length} SKUs → ${plannedEdges} new link${plannedEdges === 1 ? '' : 's'}. Each new plate is listed on the plates already linked.`
+                      : `${picked.length + 1} SKUs → ${plannedEdges} link${plannedEdges === 1 ? '' : 's'}. Opening any one lists the others.`
+                    : 'All to each other links every selected SKU to every other, including plates already linked here.'
                   : picked.length
                     ? `${picked.length} link${picked.length === 1 ? '' : 's'} to master only (star).`
                     : 'Star links each pick only to the master SKU.'}

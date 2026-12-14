@@ -31,6 +31,15 @@ async function assertUploadAccess(request, folder) {
     return { session, imagesOnly: true };
   }
 
+  // Scanner staff may upload list cover thumbnails for public shares.
+  if (
+    folder === 'shared-lists' &&
+    (hasPermission(session.role, 'inventory:read') ||
+      hasPermission(session.role, 'products:read'))
+  ) {
+    return { session, imagesOnly: true };
+  }
+
   return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
 }
 

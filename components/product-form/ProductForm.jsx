@@ -30,6 +30,7 @@ import {
 import {
   convertSpecsToJson as serializeSpecificationsJson,
   parseSpecificationsJson,
+  resolveSpecificationsForSave,
 } from '@/lib/shared/specificationsJson';
 import {
   buildProductAddDraft,
@@ -3385,6 +3386,36 @@ export default function ProductForm({
     setError('');
     try {
 
+    if (specJsonDebounceRef.current) {
+      clearTimeout(specJsonDebounceRef.current);
+      specJsonDebounceRef.current = null;
+    }
+    const resolvedSpecs = resolveSpecificationsForSave({
+      specJsonMode,
+      specJsonInput,
+      specifications: formData.specifications,
+    });
+    if (!resolvedSpecs.ok) {
+      const message = resolvedSpecs.error || 'Fix the specifications JSON before saving.';
+      setSpecJsonError(message);
+      setError(message);
+      toast.error(message);
+      return;
+    }
+    const specificationsForSave = resolvedSpecs.specifications;
+    if (specJsonMode) {
+      setFormData((prev) => ({
+        ...prev,
+        specifications: specificationsForSave,
+      }));
+      setSpecJsonMode(false);
+      setSpecJsonError('');
+    }
+    const formDataForSave = {
+      ...formData,
+      specifications: specificationsForSave,
+    };
+
     const rowsForVariantSubmit =
       isChildProduct || !variantWorkflowEnabled ? [] : (variantRows || []);
     const normalizedVariants = rowsForVariantSubmit
@@ -3600,7 +3631,7 @@ export default function ProductForm({
       : Array.isArray(formData.tags)
         ? formData.tags.map((t) => normalizeTag(t)).filter(Boolean)
         : [];
-    const generatedTags = generateProductTags(formData, categories, brands, businessTypes, {
+    const generatedTags = generateProductTags(formDataForSave, categories, brands, businessTypes, {
       variantRows,
       variantBuilderInputs,
     });
@@ -3755,7 +3786,7 @@ export default function ProductForm({
       brandCategoryIds,
       filters: filtersWithSizeFromPricing,
       // Drop blank spec rows — empty label/value fails mongoose required validation.
-      specifications: (formData.specifications || [])
+      specifications: (specificationsForSave || [])
         .filter((s) => s && String(s.label || '').trim() && String(s.value || '').trim())
         .map((s) => ({
           label: String(s.label || '').trim(),

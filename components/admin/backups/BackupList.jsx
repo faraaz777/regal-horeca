@@ -285,7 +285,7 @@ function SlotMeter({ backups, keep }) {
   const slots = Array.from({ length: keep }, (_, i) => complete[i] || null);
   return (
     <div
-      className={`grid gap-2 ${keep <= 3 ? 'grid-cols-3' : 'grid-cols-4 sm:grid-cols-5'}`}
+      className={`grid gap-2 ${keep <= 2 ? 'grid-cols-2' : keep <= 3 ? 'grid-cols-3' : 'grid-cols-4 sm:grid-cols-5'}`}
       role="img"
       aria-label={`${complete.length} of ${keep} backup slots used`}
     >

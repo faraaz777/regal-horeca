@@ -83,16 +83,30 @@ export async function GET(request) {
       .filter((p) => p.productType === 'parent')
       .map((p) => p._id);
 
+    const childSelect =
+      'title slug heroImage gallery price brand status sku barcode hsnCode productType parentProductId variationAttributes variationTheme visibleOnClient showInCatalog defaultChildProductId legacyParentVariantId createdAt deletedAt';
+
     let attachedChildren = [];
     if (parentIdsOnPage.length > 0) {
-      const childMatch = { parentProductId: { $in: parentIdsOnPage } };
+      const parentIdSet = new Set(parentIdsOnPage.map((id) => String(id)));
+      const childrenAlreadyOnPage = products.filter((p) => {
+        if (p.productType !== 'child') return false;
+        const pid = p.parentProductId?.toString?.() || String(p.parentProductId || '');
+        return parentIdSet.has(pid);
+      });
+      const onPageIds = products.map((p) => p._id).filter(Boolean);
+      const childMatch = {
+        parentProductId: { $in: parentIdsOnPage },
+        _id: { $nin: onPageIds },
+      };
       if (listMode !== 'all') childMatch.deletedAt = listMode === 'deleted' ? { $ne: null } : null;
-      attachedChildren = await Product.find(childMatch)
-        .select(
-          'title slug heroImage gallery price brand status sku barcode hsnCode productType parentProductId variationAttributes variationTheme visibleOnClient showInCatalog defaultChildProductId legacyParentVariantId createdAt deletedAt'
-        )
+      const missingChildren = await Product.find(childMatch)
+        .select(childSelect)
         .sort({ createdAt: 1 })
         .lean();
+      attachedChildren = [...childrenAlreadyOnPage, ...missingChildren].sort(
+        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0)
+      );
     }
 
     return NextResponse.json(

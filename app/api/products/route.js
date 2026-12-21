@@ -40,22 +40,11 @@ function formatProductWriteError(error, fallback) {
 }
 
 async function loadProductAfterWrite(productId) {
-  try {
-    return await Product.findById(productId)
-      .populate('categoryId')
-      .populate('categoryIds', 'name slug level')
-      .populate('brandCategoryId', 'name slug level')
-      .populate('brandCategoryIds', 'name slug level')
-      .lean();
-  } catch (populateError) {
-    console.warn('Product populate after write failed:', populateError?.message || populateError);
-    return Product.findById(productId).lean();
-  }
+  return Product.findById(productId).lean();
 }
 
-// Allow caching with revalidation for better performance
-// Revalidate every 5 minutes (300 seconds)
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 /**
  * GET /api/products
@@ -131,8 +120,8 @@ export async function GET(request) {
       skip: (pagination.page - 1) * pagination.limit,
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-        'CDN-Cache-Control': 'public, s-maxage=300',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'CDN-Cache-Control': 'no-store',
       },
     });
   } catch (error) {

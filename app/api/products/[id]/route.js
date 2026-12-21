@@ -46,17 +46,7 @@ function formatProductWriteError(error, fallback) {
 }
 
 async function loadProductAfterWrite(productId) {
-  try {
-    return await Product.findById(productId)
-      .populate('categoryId')
-      .populate('categoryIds', 'name slug level')
-      .populate('brandCategoryId', 'name slug level')
-      .populate('brandCategoryIds', 'name slug level')
-      .lean();
-  } catch (populateError) {
-    console.warn('Product populate after write failed:', populateError?.message || populateError);
-    return Product.findById(productId).lean();
-  }
+  return Product.findById(productId).lean();
 }
 
 /**

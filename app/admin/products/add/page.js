@@ -15,6 +15,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { mutate } from 'swr';
 import toast from 'react-hot-toast';
 import ProductForm from '@/components/ProductForm';
 import ProductImportPanel, { ProductImportButtons } from '@/components/admin/products/ProductImportPanel';
@@ -99,7 +100,9 @@ export default function AdminAddProductPage() {
       const { children } = await createAdminProduct(productData);
       if (children.errors?.length > 0) {
         const firstMsg = children.errors[0]?.message || 'Unknown error';
-        showToast.error(`${children.errors.length} variant(s) failed to save: ${firstMsg}`);
+        const message = `${children.errors.length} variant(s) failed to save: ${firstMsg}`;
+        showToast.error(message);
+        setError(message);
         return false;
       }
 
@@ -109,6 +112,7 @@ export default function AdminAddProductPage() {
           ? `Product created with ${variantCount} variant(s)`
           : 'Product created successfully'
       );
+      await mutate((key) => typeof key === 'string' && key.startsWith('/api/admin/products'));
       router.push('/admin/products');
       return true;
     } catch (err) {

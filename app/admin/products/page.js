@@ -464,7 +464,7 @@ function AdminProductsPageInner({ isFilterOpen, setIsFilterOpen }) {
     getProductsUrl(currentPage, searchTerm, listFilter, adminListFilter),
     fetcher,
     {
-      revalidateOnFocus: false,
+      revalidateOnFocus: true,
       keepPreviousData: true,
     }
   );

@@ -10,6 +10,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { mutate } from 'swr';
 import toast from 'react-hot-toast';
 import ProductForm from '@/components/ProductForm';
 import { showToast } from '@/lib/utils/toast';
@@ -71,7 +72,9 @@ function AdminEditProductPageInner() {
       });
       if (children.errors?.length > 0) {
         const firstMsg = children.errors[0]?.message || 'Unknown error';
-        showToast.error(`${children.errors.length} variant(s) failed to save: ${firstMsg}`);
+        const message = `${children.errors.length} variant(s) failed to save: ${firstMsg}`;
+        showToast.error(message);
+        setError(message);
         return false;
       }
       const syncedCount = (children.created || 0) + (children.updated || 0);
@@ -81,6 +84,7 @@ function AdminEditProductPageInner() {
           ? `Product updated. Synced ${syncedCount} variant(s)${deletedCount > 0 ? `, removed ${deletedCount}` : ''}.`
           : 'Product updated successfully'
       );
+      await mutate((key) => typeof key === 'string' && key.startsWith('/api/admin/products'));
       router.push('/admin/products');
       return true;
     } catch (err) {

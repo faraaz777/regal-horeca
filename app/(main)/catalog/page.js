@@ -11,8 +11,8 @@ import { queryProductFacets } from '@/lib/server/products/queryFacets';
 import CatalogPageClient from '@/components/catalog/CatalogPageClient';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
 
-// ISR: revalidate every 60s so catalog can be cached at edge between requests
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export const metadata = {
   title: 'Product Catalog - Commercial Kitchen Equipment',

@@ -2,9 +2,9 @@
  * Copy the live database onto another MongoDB as a dated backup database,
  * then keep only the newest backups.
  *
- * Retention (applied after a successful copy):
+ * Retention (prune before the copy, then again after it finishes):
  *   - drop any backup older than --retain-days (default 30)
- *   - keep at most --keep finished backups (default 3)
+ *   - keep at most --keep finished backups (default 2)
  *
  * Each run writes one database named `<prefix>-YYYY-MM-DD`. Running again the
  * same day replaces that day's copy. The logic lives in
@@ -15,7 +15,7 @@
  * Usage:
  *   node scripts/backupToMongo.mjs
  *   node scripts/backupToMongo.mjs --dry-run
- *   node scripts/backupToMongo.mjs --keep=3 --retain-days=30
+ *   node scripts/backupToMongo.mjs --keep=2 --retain-days=30
  *   node scripts/backupToMongo.mjs --target-uri="mongodb+srv://..."
  *
  * Set BACKUP_TRIGGER=scheduled in CI so the admin page labels the run.
@@ -65,7 +65,7 @@ const opts = parseArgs(process.argv.slice(2));
 
 if (opts.help) {
   console.log(
-    'Usage: node scripts/backupToMongo.mjs [--dry-run] [--keep=3] [--retain-days=30] [--prefix=regal-backup] [--db=NAME] [--source-uri=...] [--target-uri=...]'
+    'Usage: node scripts/backupToMongo.mjs [--dry-run] [--keep=2] [--retain-days=30] [--prefix=regal-backup] [--db=NAME] [--source-uri=...] [--target-uri=...]'
   );
   process.exit(0);
 }

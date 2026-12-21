@@ -95,7 +95,7 @@ export default function BackupsPage() {
   }, [baseStatus, launchedAt, now]);
 
   const backups = useMemo(() => data?.backups || [], [data]);
-  const keep = data?.settings?.keep || 3;
+  const keep = data?.settings?.keep || 2;
   const timeZone = data?.settings?.timeZone;
   const completeBackups = useMemo(() => backups.filter((b) => b.complete), [backups]);
   const running = status?.key === 'running';

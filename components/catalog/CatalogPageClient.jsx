@@ -126,10 +126,10 @@ export default function CatalogPageClient({ initialProductsData, initialFacetsDa
     `/api/products?${productsParams.toString()}`,
     fetcher,
     {
-      revalidateOnFocus: false,
-      revalidateOnMount: false,
-      revalidateIfStale: false,
-      dedupingInterval: 60000, // Cache for 1 minute
+      revalidateOnFocus: true,
+      revalidateOnMount: true,
+      revalidateIfStale: true,
+      dedupingInterval: 2000,
       fallbackData: initialProductsData, // Use server-side data immediately
     }
   );
